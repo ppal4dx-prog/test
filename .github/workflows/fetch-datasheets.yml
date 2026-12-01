@@ -11,36 +11,68 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch NE1118 datasheets
+      - name: Fetch official NE1118 family datasheets
         run: |
           set -x
           mkdir -p datasheets
-          # 1) official Power Forest / NEM product index pages -> find NE1118 PDF links
-          for idx in en tw cn; do
-            curl -sL "https://www.powerforest.com/$idx/PRO3_index.php" -o "idx_$idx.html" || true
+          report=datasheets/SOURCES.md
+          {
+            echo "# NE1118 datasheet sources"
+            echo
+          } > "$report"
+
+          echo "### 1. Wayback CDX: powerforest.com *1118*"
+          curl -s "http://web.archive.org/cdx/search/cdx?url=powerforest.com&matchType=domain&filter=original:.*1118.*&collapse=urlkey&limit=200&output=text" -o cdx_pf.txt || true
+          cat cdx_pf.txt || true
+          echo '```' >> "$report"; cat cdx_pf.txt >> "$report"; echo '```' >> "$report"; echo >> "$report"
+
+          echo "### 2. Wayback CDX: nem.com.tw *1118*"
+          curl -s "http://web.archive.org/cdx/search/cdx?url=nem.com.tw&matchType=domain&filter=original:.*1118.*&collapse=urlkey&limit=200&output=text" -o cdx_nem.txt || true
+          cat cdx_nem.txt || true
+          echo '```' >> "$report"; cat cdx_nem.txt >> "$report"; echo '```' >> "$report"; echo >> "$report"
+
+          echo "### 3. powerforest sitemap + product pages"
+          for u in "https://www.powerforest.com/sitemap.xml" "https://www.powerforest.com/robots.txt"; do
+            echo "--- $u" >> "$report"
+            curl -sL "$u" >> "$report" || true
+            echo >> "$report"
           done
-          grep -oiE 'href="[^"]+"' idx_*.html | sed 's/^[^:]*:href="//; s/"$//' | grep -i '\.pdf' | sort -u > pdf_links.txt || true
-          echo "--- all pdf links on powerforest index ---"; cat pdf_links.txt || true
+
+          echo "### 4. download archived 1118 pdfs"
+          grep -oiE 'https?://[^ ]*1118[^ ]*\.pdf' cdx_pf.txt cdx_nem.txt 2>/dev/null | sed 's/^[^:]*://' | sort -u > archived.txt || true
+          cat archived.txt || true
           while read -r u; do
             [ -z "$u" ] && continue
-            case "$u" in http*) url="$u" ;; /*) url="https://www.powerforest.com$u" ;; *) url="https://www.powerforest.com/$u" ;; esac
-            base=$(basename "$url")
-            case "$url" in
-              *1118*) echo "GET $url"; curl -sL "$url" -o "datasheets/$base" || true ;;
-            esac
-          done < pdf_links.txt
-          # 2) public mirror of the official NEM NE1118 PDF (13 pages)
-          curl -sL "https://datasheet4u.com/pdf/1545335/NE1118.pdf" -o datasheets/NE1118-NEM-12V3A-design.pdf || true
-          # 3) NEM reference design notes
-          curl -sL "https://dianyuan-public.oss-cn-shenzhen.aliyuncs.com/community/2014/12/23/1419300309-57237.pdf" -o datasheets/NE1118-12V5A-COC5-DOE6-design.pdf || true
-          curl -sL "https://dianyuan.com/upload/community/2014/05/20/1400580214-64839.pdf" -o datasheets/NE1118-12V3A-COC5-DOE6-design.pdf || true
-          echo "--- results ---"
-          ls -la datasheets/
-          file datasheets/* || true
+            base=$(basename "$u" | tr -cd 'A-Za-z0-9._-')
+            ts=$(grep -F "$u" cdx_pf.txt cdx_nem.txt 2>/dev/null | head -1 | awk '{print $2}')
+            [ -z "$ts" ] && ts=2023
+            out="datasheets/wayback_${ts}_${base}"
+            echo "GET $u (ts=$ts) -> $out"
+            curl -sL "https://web.archive.org/web/${ts}id_/${u}" -o "$out" || true
+          done < archived.txt
+
+          echo "### 5. datasheet4u variants"
+          for p in NE1118C NE1118D NE1118E NE1118F NE1118G NE1118B; do
+            echo "--- $p" >> "$report"
+            curl -sL "https://datasheet4u.com/part-number/${p}.html" -o "d4u_${p}.html" || true
+            id=$(grep -oiE '/datasheets/NEM/'"$p"'/[0-9]+' "d4u_${p}.html" 2>/dev/null | head -1 | grep -oE '[0-9]+$')
+            if [ -n "$id" ]; then
+              echo "found $p id=$id" >> "$report"
+              curl -sL "https://datasheet4u.com/pdf/${id}/${p}.pdf" -o "datasheets/${p}-NEM.pdf" || true
+            else
+              echo "no datasheet4u entry for $p" >> "$report"
+            fi
+          done
+
+          echo "### 6. results"
+          ls -la datasheets/ | tee -a "$report"
+          file datasheets/* | tee -a "$report"
+          for f in datasheets/*; do echo "=== $f"; head -c 8 "$f" | xxd | head -1; done | tee -a "$report"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f idx_en.html idx_tw.html idx_cn.html pdf_links.txt
           git add -A
           if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "chore: fetched datasheets"; fi
           git push origin HEAD:refs/heads/arena/5178016e-test || true

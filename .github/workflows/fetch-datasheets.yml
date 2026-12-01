@@ -11,91 +11,56 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Search and fetch NE1118 family datasheet PDFs
+      - name: Crawl powerforest + wayback for official NE1118 PDFs
         continue-on-error: true
         run: |
           set +e
           mkdir -p datasheets/candidates
           report=datasheets/SEARCH-REPORT.md
-          echo "# NE1118 datasheet search (CI relay)" > "$report"
-
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+          { echo "# NE1118 official datasheet hunt (CI relay)"; echo; } > "$report"
 
-          cat > queries.txt <<'Q'
-          NE1118 datasheet filetype:pdf
-          NE1118E datasheet pdf
-          NE1118G_DS pdf
-          NE1118 NEM 规格书 pdf
-          powerforest NE1118 pdf
-          NE1118 HV Start PWM controller datasheet pdf
-          NE1118C NE1118D NE1118E NE1118F pdf
-          Q
-
-          > urls.txt
-          while read -r q; do
-            [ -z "$q" ] && continue
-            enc=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$q")
-            for engine in "https://www.bing.com/search?q=$enc&format=rss" "https://html.duckduckgo.com/html/?q=$enc"; do
-              body=$(curl -sL -A "$UA" --max-time 25 "$engine")
-              echo "$body" | grep -oiE 'https?://[^"<> ]+\.pdf' | sed 's/&amp;/\&/g' >> urls.txt
-            done
-          done < queries.txt
-
-          # archived powerforest index pages -> pdf hrefs
-          for ts in 2021 2022 2023 2024; do
-            curl -sL -A "$UA" --max-time 25 "https://web.archive.org/web/${ts}id_/https://www.powerforest.com/en/PRO3_index.php" -o "wbf_${ts}.html"
-            grep -oiE 'https?://[^"'"'"' ]*\.pdf' "wbf_${ts}.html" | sed 's/&amp;/\&/g' >> urls.txt
-            grep -oiE '[^"'"'"' ]*1118[^"'"'"' ]*\.pdf' "wbf_${ts}.html" | sed "s|^|https://web.archive.org/web/${ts}id_/|" >> urls.txt
+          # A) crawl current powerforest site for any pdf reference
+          base=https://www.powerforest.com
+          for p in / /en/index.php /en/PRO1_index.php /en/PRO2_index.php /en/PRO3_index.php /en/PRO4_index.php /en/About.php /cn/PRO3_index.php /tw/PRO3_index.php; do
+            curl -sL -A "$UA" --max-time 20 "$base$p" -o "pg$(echo $p | tr '/.' '__').html"
           done
-          # wayback CDX (retry)
-          curl -s --max-time 40 "http://web.archive.org/cdx/search/cdx?url=powerforest.com&matchType=domain&filter=original:.*1118.*&collapse=urlkey&limit=200&output=text" -o cdx.txt
-          grep -oiE 'https?://[^ ]*1118[^ ]*\.pdf' cdx.txt >> urls.txt
-          # nem.com.tw
-          curl -sL -A "$UA" --max-time 25 "http://www.nem.com.tw" -o nem.html
-          grep -oiE 'href="[^"]+"' nem.html | sed 's/href="//; s/"$//' | grep -i '1118' >> urls.txt
-          curl -s --max-time 40 "http://web.archive.org/cdx/search/cdx?url=nem.com.tw&matchType=domain&filter=original:.*1118.*&collapse=urlkey&limit=200&output=text" -o cdx2.txt
-          grep -oiE 'https?://[^ ]*1118[^ ]*\.pdf' cdx2.txt >> urls.txt
+          echo "### pdf references on current site" >> "$report"
+          cat pg*.html | grep -oiE '(href|src)="[^"]*"' | grep -iE '\.pdf|upload' | sort -u >> "$report"
 
-          # known indexed powerforest PDF
-          echo "https://www.powerforest.com/cms/products/upload/1727769114.pdf" >> urls.txt
-          echo "http://www.powerforest.com/cms/products/upload/1727769114.pdf" >> urls.txt
+          # B) wayback snapshots of the indexed powerforest NE1118G PDF
+          for ts in 2023 2024 2025 2026; do
+            for mod in id_ if_ ''; do
+              u="https://web.archive.org/web/${ts}${mod}/https://www.powerforest.com/cms/products/upload/1727769114.pdf"
+              echo "GET $u" >> "$report"
+              curl -sL -A "$UA" --max-time 45 "$u" -o "datasheets/candidates/wb_${ts}${mod}.bin"
+              echo "   -> $(stat -c%s datasheets/candidates/wb_${ts}${mod}.bin 2>/dev/null) bytes : $(file -b datasheets/candidates/wb_${ts}${mod}.bin 2>/dev/null)" >> "$report"
+            done
+          done
+          # C) wayback CDX for the upload folder
+          for q in "powerforest.com/cms/products/upload*" "powerforest.com*NE1118*" "nem.com.tw*"; do
+            echo "### CDX $q" >> "$report"
+            curl -s --max-time 60 "http://web.archive.org/cdx/search/cdx?url=$q&collapse=urlkey&limit=400&output=text" >> "$report"
+            echo >> "$report"
+          done
 
-          sort -u urls.txt | grep -viE '\.(png|jpg|jpeg|webp|gif)' > urls_clean.txt
-          echo "candidate urls: $(wc -l < urls_clean.txt)" >> "$report"
-          cat urls_clean.txt >> "$report"
-
-          i=0
-          while read -r u; do
-            [ -z "$u" ] && continue
-            i=$((i+1))
-            [ $i -gt 60 ] && break
-            fn=$(printf "cand_%02d" "$i")
-            curl -sL -A "$UA" --max-time 40 "$u" -o "datasheets/candidates/$fn.bin"
-            sz=$(stat -c%s "datasheets/candidates/$fn.bin" 2>/dev/null)
-            ft=$(file -b "datasheets/candidates/$fn.bin" 2>/dev/null)
-            if echo "$ft" | grep -q 'PDF'; then
-              mv "datasheets/candidates/$fn.bin" "datasheets/candidates/$fn.pdf"
-              hit=$(grep -a -c -i 'NE1118' "datasheets/candidates/$fn.pdf" 2>/dev/null)
-              echo "$fn.pdf | $sz bytes | NE1118 hits=$hit | $u" >> "$report"
-            else
-              rm -f "datasheets/candidates/$fn.bin"
-              echo "SKIP(non-pdf $sz) $u" >> "$report"
-            fi
-          done < urls_clean.txt
-
-          # keep only candidates that really contain NE1118
+          # D) tidy: keep real PDFs only
+          for f in datasheets/candidates/*.bin; do
+            [ -e "$f" ] || continue
+            if file -b "$f" | grep -q PDF; then mv "$f" "${f%.bin}.pdf"; else rm -f "$f"; fi
+          done
           for f in datasheets/candidates/*.pdf; do
             [ -e "$f" ] || continue
             if ! grep -a -q -i '1118' "$f"; then rm -f "$f"; echo "removed (no 1118): $f" >> "$report"; fi
           done
-          echo "=== final candidates ===" >> "$report"
+          echo "### final" >> "$report"
           ls -la datasheets/candidates/ >> "$report"
           for f in datasheets/candidates/*.pdf; do echo "== $f $(stat -c%s "$f") bytes" >> "$report"; done
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f idx_en.html idx_tw.html idx_cn.html pdf_links.txt cdx*.txt urls*.txt queries.txt nem.html wbf_*.html
+          rm -f pg*.html
           git add -A
           if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "chore: fetched datasheets"; fi
           git push origin HEAD:refs/heads/arena/5178016e-test || true

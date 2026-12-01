@@ -1,0 +1,291 @@
+
+
+===== PAGE 1 =====
+
+NEM Confidential
+NE1118 12V/5A 
+COC V5.0 Tier2 &DOE V6.0 
+Design
+
+===== PAGE 2 =====
+
+欧盟委员会外部电源行为准则欧盟委员会外部电源行为准则欧盟委员会外部电源行为准则欧盟委员会外部电源行为准则CoC version 5
+欧盟委员会外部电源(EPS) 行为准则CoC 第5版属于自愿性标准，
+第一阶段拟生效日起为2014 年1月1日，第二阶段拟生效日起为2016
+年1月1日
+；
+12V 5A （60W ）， 第二阶段要求待机低于150mW, 平均效率超过89% ；12V 5A （60W ）， 第二阶段要求待机低于150mW, 平均效率超过89% ；
+美国能源之星美国能源之星美国能源之星美国能源之星DoE version 6
+美国能源部（DoE) 对外部供电电源的提出了更高的要
+求，相较第5版，平均效率要求（在25% 、50% 、75% 和
+100% 负载水平下测得的效率的平均值）提升很多，在待
+机方面 要求更严格；
+NEM Confidential
+机方面 要求更严格；
+拟生效日期为2016 年1月1日；12V 5A （60W ）， 要
+求待机低于100mW, 平均效率超过88% ；
+
+===== PAGE 3 =====
+
+NE1118 低待機功耗低待機功耗低待機功耗低待機功耗的的的的内建全功能節能内建全功能節能内建全功能節能内建全功能節能控制器控制器控制器控制器
+/checkbld 精確的高低壓過功率補償
+/checkbld 內建全功能的電源特徵
+•輸入過/欠壓保護的高壓啟動功能
+•內建精確的高低壓過功率補償功能
+•內建斜坡補償功能
+NE1118為帶高壓啟動SO-8腳封裝的全功能低待機功耗電源管理晶片，為了提高電源產品的性能，晶片內部構建了
+電源需要的絕大部份重要特徵；NE1118自動的降頻至26K，實現高能效的要求；
+/checkbld 內建全功能的電源特徵
+/checkbld 靈活的保護特徵
+-開環保護
+-過壓保護
+-滿足DOE能效6要求
+•內建斜坡補償功能
+•內建動態負載下的補充供電功能
+•內建X cap 放電功能
+•待機的峰值電流限制減小異聲
+•輕載條件下，頻率降低至 26KHz
+•開環狀態下的可恢復保護功能
+•輸出短路可恢復保護功能
+•內建4mS的軟啟動
+NEM Confidential
+ 3
+•
+•內建240nS的前沿消隱時間
+•+500mA/-800mA驅動能力
+•頻率抖動
+•逐週期的最大電流限制保護
+
+
+===== PAGE 4 =====
+
+NE1118C Remark
+HV-Pin >700V 具有更高的耐壓值；
+Bi/Bo 85Vac/75Vac 具有精确的BI/BO功能（可选）；
+BO Delay 20mS, 100mS 具有更快的關閉速度,更快速保護系統(可选）；
+NE1118   典型特徵典型特徵典型特徵典型特徵
+BO Delay 20mS, 100mS 具有更快的關閉速度,更快速保護系統(可选）；
+AC Line OVP Yes(300Vac),No 具有輸入线電壓過壓保護（可选）；
+X-cap discharge Yes 具有X電容放電功能；
+OPP 
+Compensation
+HV
+Compensation
+採用先進的內部補償（不同于傳統補償方式）；
+輸入高低壓的過流保護點一致性更高；
+VCC(on) 12V 具有更低的啟動電壓；
+VCC-OVP 30V 具有更高的過壓保護點及更寬的供電範圍；
+Gate Clamping 13.5V 驅動鉗位，保護MOS ；
+NEM Confidential
+Gate Clamping 
+Voltage 13.5V 驅動鉗位，保護MOS ；
+Slope 
+Compensation
+Vfb
+Compensation
+採用先進的內部補償方式（不同於傳統補償方式）；
+芯片內部自動調節，無需外部設置；
+OPP Delay 20mS 延遲時間更短，更快速保護系統；
+
+===== PAGE 5 =====
+
+NE1118 Typical Application 
+NEM Confidential
+ 5
+
+
+===== PAGE 6 =====
+
+Pin Name Pin  no. Function Description
+Pro 1 保護腳,電壓低於1V或高壓3V保護；如果不使用，懸空或100K電阻連接到地；
+FB 2 電壓回饋腳，連接一個光耦控制輸出電壓
+引腳分配及封裝引腳分配及封裝引腳分配及封裝引腳分配及封裝
+CS 3 電流檢測
+GND 4 地
+GATE 5 驅動腳
+VCC 6 供電腳
+NC 7 懸空腳
+HV 8 帶X Cap 放電功能的高壓啟動腳
+NEM Confidential
+ 6
+
+
+===== PAGE 7 =====
+
+Input Characteristics
+Rated Input Voltage: 90~264Vac
+/square6Frequency Range: 47~63Hz: 
+/square6Efficiency: Eff.> Efficiency: Eff.> Efficiency: Eff.> Efficiency: Eff.> 89898989%%%% @230Vac@230Vac@230Vac@230Vac/50Hz/50Hz/50Hz/50Hz；；；；Eff.>88%@115Vac/60HZEff.>88%@115Vac/60HZEff.>88%@115Vac/60HZEff.>88%@115Vac/60HZ
+/square6BI/Bo:85Vac/75Vac;BO Delay time:<30mS
+/square6X-Discharge:<1Sec
+Output Characteristics
+PSU Specifications
+Output Characteristics
+Operating Voltage : 12V
+/square6Normal Current: 5A
+/square6Rated Power: 60W
+/square6Minimum Output Voltage: 11.75V@ Io=5A, Vin=264Vac/47Hz
+/square6Dynamic loading Response:Vout+-0.6V
+/square6Output over/under shoot:<5%Vout
+/square6Turn On Delay/Turn off Delay/DC Rise/Fall Time: 
+Turn on time(<1Sec)@115VAac 
+Turn off time(<30mS)@115Vac/230Vac
+Rise/fall time(<40mS)
+/square6Over Current Protection: 6.0Over Current Protection: 6.0Over Current Protection: 6.0Over Current Protection: 6.0 ----6.5A; 6.5A; 6.5A; 6.5A; 
+NEM Confidential
+ 7
+/square6Over Current Protection: 6.0Over Current Protection: 6.0Over Current Protection: 6.0Over Current Protection: 6.0 ----6.5A; 6.5A; 6.5A; 6.5A; 
+/square6Over Current Protection delay time<20mS
+CoC V5.0 tier 2 and DOE V6
+COC V5.0 tier 2 : Standby <150mW,Eff>89%;
+DOE V6.0:Standby<100mW,Eff>88%;
+
+===== PAGE 8 =====
+
+12V5A Demo Board Picture
+NEM Confidential
+ 8
+
+
+===== PAGE 9 =====
+
+12V5A Demo Board PCB Layout
+NEM Confidential
+
+
+===== PAGE 10 =====
+
+12V5A Demo Board Schematic
+NEM Confidential
+ 10
+主要元件主要元件主要元件主要元件：：：：
+变压器变压器变压器变压器:PQ2620 ；；；；
+MOS 管管管管：：：：10N60 ；；；；
+肖特基肖特基肖特基肖特基：：：：PFR20V60( 两颗两颗两颗两颗））））
+芯片芯片芯片芯片:NE1118
+
+===== PAGE 11 =====
+
+D6 DIO  FR207 DIP  2A  1pcs
+MOS SnubberC3 CAP SMD  1000V 1000pF 1206 1pcs
+R1R2 R3 R4 RES SMD 1/4W 100Kohm 1206 4pcs
+R5 R5A RES SMD 1/4W 51Rohm 1206 2pcs
+C4 CAP AL LD 50V 22uF M 5*11 TP KI5 1pcs
+D3 DIO SMD  M7  1A  SMA 1pcs
+R9 RES SMD 1/ 4W 10R ohm 1206 1pcs 变压器供电AUX
+12V5A 样机元件表样机元件表样机元件表样机元件表
+R9 RES SMD 1/ 4W 10R ohm 1206 1pcs
+LF1 LINE FILTER  100mH MIN
+CX Cap X 0.47uF 275V
+LF2 LINE FILTER 20mH MIN 1pcs 输入EMI
+Q1 FET 600V 10A    10A600 TO-220 1pcs
+驱动部分Gate driverD2 DIO SMD 250mA 75V  LL4148 1pcs
+R7 RES SMD 1/10W 100ohm J 0805 1pcs
+U3 IC  SMD VOL REF ADJ 2.495V 200mA TL431  0.5% 1pcs
+次级回授及补偿
+Feedback & compensation
+R15 R16 R18 RES SMD 1/10W 1Kohm  0805 3pcs
+R19 RES SMD 1/10W 3Kohm J 0805 1pcs
+R17 RES SMD 1/10W 12Kohm J 0805 1pcs
+NEM Confidential
+ 11
+C9 CAP  SMD 25V 0.1uF K X7R 0805 1pcs
+U2 PHOTO PC817 50mA 80V SOP-4P 100%-200% 1pcs
+反馈元件Feedback
+C6 CAP  SMD 25V 1000pF K X7R 0805 1pcs
+R11 RES SMD 1/10W 1.3Kohm J 0805 1pcs
+R12-R12C RES SMD  1/4W  1.8R  J  0805 4pcs
+C6 CAP  SMD 25V 100pF K X7R 0805 1pcs 初级电流检测
+T1 Transformer PQ2620  1pcs 变压器T.R
+
+===== PAGE 12 =====
+
+D1 DIO  GBU606 1pcs 桥堆
+C2 CAP AL 400V  120uF 1pcs 输入大电解电容
+R8 RES   SMD 10Kohm 0805 1pcs MOS ESD
+R10 RES   SMD 100Kohm 0805 1pcs
+C5 CAP SMD 200V 1000pF 1206 1pcs
+肖特基Snubble
+R13 R14 RES  SMD 39Rohm 1206 2pcs
+12V5A 样机元件表样机元件表样机元件表样机元件表
+R13 R14 RES  SMD 39Rohm 1206 2pcs
+C7 C8 CAP AL LD 25V 1000uF M  TP P5 2pcs 输出电容
+D6 D7 DIO SMD  M7  1A  SMA 2pcs 启动二极管
+R6 RES  SMD 10Kohm 1206 1pcs 启动电阻
+U1 NE1118D-SO SMD 1pcs 控制芯片
+CY2 CY3 Cap Y 1  1000pF 275V DIP 2pcs Y电容
+CY1 Cap Y1 2.2nF 275V   DIP 1pcs Y电容
+CX Cap X 0.47uF/275V  DIP 1pcs X电容
+D4  D5 DIO  PFR20V60  TO-220 2pcs 次级整流肖特基
+FL3 LINE FILTER  20uH MIN *  改善輻射改善輻射改善輻射改善輻射 1pcs 输出共模电感
+MOV MOV 10D471 1pcs 压敏
+NEM Confidential
+ 12
+MOV MOV 10D471 1pcs 压敏
+F1 FUSE T S 3.15A 250V L 1pcs 保险丝
+
+===== PAGE 13 =====
+
+12V5A Demo Board Performance
+Efficiency:
+Output voltage is measured at the end of 16# 1.5m Wire （Burn-in 
+10 Minutes;
+No load consumption
+Vin(ac) Pin(W) Vout(V) Iout(A) Pout(W) Eff(%) Avg Eff(%)
+NNNNE1118E1118E1118E1118
+111115Vac/60H15Vac/60H15Vac/60H15Vac/60H
+zzzz
+66667.657.657.657.65 11111.911.911.911.91 5555.004.004.004.004 55559.69.69.69.6 88888.108.108.108.10%%%%
+88889.50%9.50%9.50%9.50%
+55550.590.590.590.59 11111.991.991.991.99 3333.76.76.76.76 44445.085.085.085.08 89.1089.1089.1089.10%%%%
+33333.653.653.653.65 11112.072.072.072.07 2222.501.501.501.501 33330.180.180.180.18 88889.68%9.68%9.68%9.68%
+11116.786.786.786.78 11112.1542.1542.1542.154 1111.256.256.256.256 11115.265.265.265.26 99990.89%0.89%0.89%0.89%
+222230Vac/50H30Vac/50H30Vac/50H30Vac/50H
+zzzz
+66666.436.436.436.43 11111.9091.9091.9091.909 5555.004.004.004.004 55559.599.599.599.59 89.7%89.7%89.7%89.7%
+90.20%90.20%90.20%90.20%
+55559.969.969.969.96 11111.9911.9911.9911.991 3333.746.746.746.746 44444.924.924.924.92 88889.9%9.9%9.9%9.9%
+33333.203.203.203.20 11112.0722.0722.0722.072 2222.501.501.501.501 33330.190.190.190.19 99990.9%0.9%0.9%0.9%
+11116.916.916.916.91 11112.1532.1532.1532.153 1111.256.256.256.256 11115.265.265.265.26 99990.2%0.2%0.2%0.2%
+10 Minutes;
+NEM Confidential
+ 13
+No load consumption
+Vin  (Vac) Fin (Hz) Standby Power
+115115115115 60606060 32mW32mW32mW32mW
+230230230230 50505050 42mW42mW42mW42mW
+
+===== PAGE 14 =====
+
+12V5A Demo Board Performance
+Brown In/Brown out  Voltage :
+BBBBrown Inrown Inrown Inrown In 74.6Vac74.6Vac74.6Vac74.6Vac
+BBBBrown outrown outrown outrown out 64.7Vac64.7Vac64.7Vac64.7Vac
+Vin  (Vac) Fin (Hz) OCP
+NNNNE1118E1118E1118E1118
+99990Vac0Vac0Vac0Vac 66660000 6666.3A.3A.3A.3A
+111115Vac15Vac15Vac15Vac 66660000 6.5A6.5A6.5A6.5A
+222230Vac30Vac30Vac30Vac 55550000 6.4A6.4A6.4A6.4A
+222264Vac64Vac64Vac64Vac 55550000 6.4A6.4A6.4A6.4A
+Over Current Protection  Measurement:
+NEM Confidential
+ 14
+
+===== PAGE 15 =====
+
+12V5A 样机变压器设计样机变压器设计样机变压器设计样机变压器设计
+NEM Confidential
+
+
+===== PAGE 16 =====
+
+/circle5 Design-in documents:
+/circle5 Reference design schematics
+Sales and Technical supports
+Reference design schematics
+/circle5 PCB layout Gerber files
+/circle5 BOM
+/circle5 Mathcad external component calculation tool
+/circle5 Sales contact: Sales@nem.com.tw
+/circle5 FAE contacts: FAE@nem.com.tw
+NEM Confidential

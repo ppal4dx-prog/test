@@ -1,0 +1,162 @@
+
+
+===== PAGE 1 =====
+
+NEM Confidential
+NE1118 12V/3A 
+COC V5.0 Tier2 &DOE V6.0 
+Design
+
+===== PAGE 2 =====
+
+NEM Confidential
+2
+/checkbld Power boost in a specific period
+/checkbld Increased frequency during peak load operation to avoid 
+transformer saturation.
+/checkbld Various functions on HV pin
+- Supplemental bias charging from HV pin
+- HV start-up circuit for lower power consumption.
+- Internal Brown-in/ out.
+- X-cap discharge.
+/checkbld Protection for LPS.
+• Turbo boost technology during over load or peak load condition
+• HV startup with low leakage current, Brown out function.
+• Safety Protection: Vcc-GND short test, LPS limitation.
+• Supplementary bias charging during load transient
+• Low power consumption through x-cap discharge switch
+• System Open Loop Protection
+• Output Short Circuit Protection
+• Internal 8mS Soft Start Time Period
+• Internal 240nS Leading Edge Blanking+500mA/-800mA Gate 
+Drive Capability
+• Frequency Jittering for EMI Reduction  
+• Internal Slope Compensation with Self Detection
+• Peak power with Frequency Double to prevent from  Tr. 
+Saturation
+• Meet Pb-Free, Halogen Free and RoHS compliant
+The NE1118 is a highly integrated PWM controller. It is built-in with several features to enhance the performance of off-line power supply 
+in SOP-8 package. With the adjustable OPP function integrated in HV pin, it is easy to design the over power protection well under 
+high/low line condition
+
+
+===== PAGE 3 =====
+
+NEM Confidential
+ 3
+Typical Application 
+
+
+===== PAGE 4 =====
+
+NEM Confidential
+ 4
+Pin Name Pin  no. Function Description
+Pro 1 保護腳
+FB 2 電壓回饋腳，連接一個光耦控制輸出電壓
+CS 3 電流檢測
+GND 4 地
+GATE 5 驅動腳
+VCC 6 供電腳
+NC 7 懸空腳
+HV 8 帶X Cap 放電功能的高壓啟動腳
+引腳分配及封裝引腳分配及封裝引腳分配及封裝引腳分配及封裝
+
+
+===== PAGE 5 =====
+
+NEM Confidential
+ 5
+Input Characteristics
+Rated Input Voltage: 90~264Vac
+/square6Frequency Range: 47~63Hz: 
+/square6Efficiency: Eff.> 87.4% @115V/230Vac, Po=36W
+/square6BI/Bo:85Vac/75Vac;BO Delay time:<30mS
+/square6X-Discharge:<1Sec
+Output Characteristics
+Operating Voltage : 12V
+/square6Normal Current: 3A
+/square6Rated Power: 36W
+/square6Minimum Output Voltage: 11.75V@ Io=3A, Vin=264Vac/47Hz
+/square6Dynamic loading Response:Vout+-0.6V
+/square6Output over/under shoot:<5%Vout
+/square6Turn On Delay/Turn off Delay/DC Rise/Fall Time: 
+Turn on time(<1Sec)@115VAac 
+Turn off time(<30mS)@115Vac/230Vac
+Rise/fall time(<40mS)
+/square6Over Current Protection: 3.5-3.75A; 
+/square6Over Current Protection delay time<20mS
+CoC V5.0 tier 2 and DOE V6
+COC V5.0 tier 2 : Standby <75mW,Eff>87.4%;
+DOE V6.0:Standby<100mW,Eff>87.4%;
+PSU Specifications
+
+===== PAGE 6 =====
+
+NEM Confidential
+ 6
+12V3A Demo Board Picture
+
+
+===== PAGE 7 =====
+
+NEM Confidential
+ 7
+NE1118 Schematic
+
+
+===== PAGE 8 =====
+
+NEM Confidential
+ 8
+12V3A Demo Board Performance
+Efficiency:
+Output voltage is measured at the end of 18# 1.5m Wire （Burn-in 
+10 Minutes);
+
+
+===== PAGE 9 =====
+
+NEM Confidential
+ 9
+12V3A Demo Board Performance
+No load and light load consumption
+
+
+===== PAGE 10 =====
+
+NEM Confidential
+ 10
+Over Current Delay time:
+Brown out Delay time:
+12V3A Demo Board Performance
+
+
+===== PAGE 11 =====
+
+NEM Confidential
+ 11
+Ripple reading:
+Regulation Measurement:
+12V3A Demo Board Performance
+
+===== PAGE 12 =====
+
+NEM Confidential
+ 12
+OCP Measurement:
+X-cap  Discharge   Measurement:
+12V3A Demo Board Performance
+
+===== PAGE 13 =====
+
+NEM Confidential
+/circle5 Design-in documents:
+/circle5 Reference design schematics
+/circle5 PCB layout Gerber files
+/circle5 BOM
+/circle5 Mathcad external component calculation tool
+/circle5
+/circle5
+Sales and Technical supports
+一级代理商 深圳港晟电子 郭先生 QQ:403920015 glf680409@163.com 

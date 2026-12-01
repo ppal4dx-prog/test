@@ -1,0 +1,46 @@
+name: fetch-datasheets
+on:
+  push:
+    branches: ['arena/5178016e-test']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    # guard: never re-trigger on the bot's own "fetched datasheets" commit
+    if: github.event.head_commit.message != 'chore: fetched datasheets'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch NE1118 datasheets
+        run: |
+          set -x
+          mkdir -p datasheets
+          # 1) official Power Forest / NEM product index pages -> find NE1118 PDF links
+          for idx in en tw cn; do
+            curl -sL "https://www.powerforest.com/$idx/PRO3_index.php" -o "idx_$idx.html" || true
+          done
+          grep -oiE 'href="[^"]+"' idx_*.html | sed 's/^[^:]*:href="//; s/"$//' | grep -i '\.pdf' | sort -u > pdf_links.txt || true
+          echo "--- all pdf links on powerforest index ---"; cat pdf_links.txt || true
+          while read -r u; do
+            [ -z "$u" ] && continue
+            case "$u" in http*) url="$u" ;; /*) url="https://www.powerforest.com$u" ;; *) url="https://www.powerforest.com/$u" ;; esac
+            base=$(basename "$url")
+            case "$url" in
+              *1118*) echo "GET $url"; curl -sL "$url" -o "datasheets/$base" || true ;;
+            esac
+          done < pdf_links.txt
+          # 2) public mirror of the official NEM NE1118 PDF (13 pages)
+          curl -sL "https://datasheet4u.com/pdf/1545335/NE1118.pdf" -o datasheets/NE1118-NEM-12V3A-design.pdf || true
+          # 3) NEM reference design notes
+          curl -sL "https://dianyuan-public.oss-cn-shenzhen.aliyuncs.com/community/2014/12/23/1419300309-57237.pdf" -o datasheets/NE1118-12V5A-COC5-DOE6-design.pdf || true
+          curl -sL "https://dianyuan.com/upload/community/2014/05/20/1400580214-64839.pdf" -o datasheets/NE1118-12V3A-COC5-DOE6-design.pdf || true
+          echo "--- results ---"
+          ls -la datasheets/
+          file datasheets/* || true
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "chore: fetched datasheets"; fi
+          git push origin HEAD:refs/heads/arena/5178016e-test || true

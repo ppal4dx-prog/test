@@ -2,12 +2,12 @@ name: fetch-datasheets
 on:
   push:
     branches: ['arena/5178016e-test']
+    paths-ignore:
+      - 'datasheets/**'
 permissions:
   contents: write
 jobs:
   fetch:
-    # guard: never re-trigger on the bot's own "fetched datasheets" commit
-    if: github.event.head_commit.message != 'chore: fetched datasheets'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

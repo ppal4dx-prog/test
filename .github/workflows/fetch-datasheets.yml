@@ -12,8 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch official NE1118 family datasheets
+        continue-on-error: true
         run: |
-          set -x
+          set +e
           mkdir -p datasheets
           report=datasheets/SOURCES.md
           {
@@ -21,58 +22,61 @@ jobs:
             echo
           } > "$report"
 
-          echo "### 1. Wayback CDX: powerforest.com *1118*"
-          curl -s "http://web.archive.org/cdx/search/cdx?url=powerforest.com&matchType=domain&filter=original:.*1118.*&collapse=urlkey&limit=200&output=text" -o cdx_pf.txt || true
-          cat cdx_pf.txt || true
+          echo "### 1. Wayback CDX: powerforest.com *1118*" | tee -a "$report"
+          curl -s "http://web.archive.org/cdx/search/cdx?url=powerforest.com&matchType=domain&filter=original:.*1118.*&collapse=urlkey&limit=300&output=text" -o cdx_pf.txt
+          cat cdx_pf.txt
           echo '```' >> "$report"; cat cdx_pf.txt >> "$report"; echo '```' >> "$report"; echo >> "$report"
 
-          echo "### 2. Wayback CDX: nem.com.tw *1118*"
-          curl -s "http://web.archive.org/cdx/search/cdx?url=nem.com.tw&matchType=domain&filter=original:.*1118.*&collapse=urlkey&limit=200&output=text" -o cdx_nem.txt || true
-          cat cdx_nem.txt || true
+          echo "### 2. Wayback CDX: nem.com.tw *1118*" | tee -a "$report"
+          curl -s "http://web.archive.org/cdx/search/cdx?url=nem.com.tw&matchType=domain&filter=original:.*1118.*&collapse=urlkey&limit=300&output=text" -o cdx_nem.txt
+          cat cdx_nem.txt
           echo '```' >> "$report"; cat cdx_nem.txt >> "$report"; echo '```' >> "$report"; echo >> "$report"
 
-          echo "### 3. powerforest sitemap + product pages"
+          echo "### 3. powerforest sitemap / robots" | tee -a "$report"
           for u in "https://www.powerforest.com/sitemap.xml" "https://www.powerforest.com/robots.txt"; do
             echo "--- $u" >> "$report"
-            curl -sL "$u" >> "$report" || true
+            curl -sL "$u" >> "$report"
             echo >> "$report"
           done
 
-          echo "### 4. download archived 1118 pdfs"
-          grep -oiE 'https?://[^ ]*1118[^ ]*\.pdf' cdx_pf.txt cdx_nem.txt 2>/dev/null | sed 's/^[^:]*://' | sort -u > archived.txt || true
-          cat archived.txt || true
+          echo "### 4. download archived 1118 pdfs" | tee -a "$report"
+          cat cdx_pf.txt cdx_nem.txt 2>/dev/null | grep -oiE 'https?://[^ ]*1118[^ ]*\.pdf' | sort -u > archived.txt
+          cat archived.txt
           while read -r u; do
             [ -z "$u" ] && continue
             base=$(basename "$u" | tr -cd 'A-Za-z0-9._-')
-            ts=$(grep -F "$u" cdx_pf.txt cdx_nem.txt 2>/dev/null | head -1 | awk '{print $2}')
+            ts=$(grep -hF "$u" cdx_pf.txt cdx_nem.txt 2>/dev/null | head -1 | awk '{print $2}')
             [ -z "$ts" ] && ts=2023
             out="datasheets/wayback_${ts}_${base}"
             echo "GET $u (ts=$ts) -> $out"
-            curl -sL "https://web.archive.org/web/${ts}id_/${u}" -o "$out" || true
+            curl -sL "https://web.archive.org/web/${ts}id_/${u}" -o "$out"
+            echo "   -> $(stat -c%s "$out" 2>/dev/null) bytes; type: $(file -b "$out" 2>/dev/null)"
+            echo "GET $u (ts=$ts) -> $out ($(stat -c%s "$out" 2>/dev/null) bytes, $(file -b "$out" 2>/dev/null))" >> "$report"
           done < archived.txt
 
-          echo "### 5. datasheet4u variants"
-          for p in NE1118C NE1118D NE1118E NE1118F NE1118G NE1118B; do
-            echo "--- $p" >> "$report"
-            curl -sL "https://datasheet4u.com/part-number/${p}.html" -o "d4u_${p}.html" || true
-            id=$(grep -oiE '/datasheets/NEM/'"$p"'/[0-9]+' "d4u_${p}.html" 2>/dev/null | head -1 | grep -oE '[0-9]+$')
+          echo "### 5. datasheet4u variants" | tee -a "$report"
+          for p in NE1118B NE1118C NE1118D NE1118E NE1118F NE1118G; do
+            curl -sL "https://datasheet4u.com/part-number/${p}.html" -o "d4u_${p}.html"
+            id=$(grep -oiE "/datasheets/NEM/${p}/[0-9]+" "d4u_${p}.html" 2>/dev/null | head -1 | grep -oE '[0-9]+$')
             if [ -n "$id" ]; then
-              echo "found $p id=$id" >> "$report"
-              curl -sL "https://datasheet4u.com/pdf/${id}/${p}.pdf" -o "datasheets/${p}-NEM.pdf" || true
+              echo "found $p id=$id"
+              curl -sL "https://datasheet4u.com/pdf/${id}/${p}.pdf" -o "datasheets/${p}-NEM.pdf"
+              echo "$p id=$id -> $(stat -c%s datasheets/${p}-NEM.pdf) bytes" >> "$report"
             else
               echo "no datasheet4u entry for $p" >> "$report"
             fi
           done
 
-          echo "### 6. results"
-          ls -la datasheets/ | tee -a "$report"
-          file datasheets/* | tee -a "$report"
-          for f in datasheets/*; do echo "=== $f"; head -c 8 "$f" | xxd | head -1; done | tee -a "$report"
+          echo "### 6. results" | tee -a "$report"
+          ls -la datasheets/ >> "$report"
+          file datasheets/* >> "$report" 2>&1
+          for f in datasheets/*; do echo "=== $f : $(stat -c%s "$f" 2>/dev/null) bytes : $(file -b "$f" 2>/dev/null)"; done >> "$report"
+          echo "RELAY_DONE"
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f idx_en.html idx_tw.html idx_cn.html pdf_links.txt
+          rm -f idx_en.html idx_tw.html idx_cn.html pdf_links.txt cdx_pf.txt cdx_nem.txt archived.txt d4u_*.html
           git add -A
           if git diff --cached --quiet; then echo "nothing to commit"; else git commit -m "chore: fetched datasheets"; fi
           git push origin HEAD:refs/heads/arena/5178016e-test || true
